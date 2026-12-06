@@ -3,5 +3,8 @@
   "transformers": {
     "*.{jpg,png,svg,woff,woff2,ico}": ["@parcel/transformer-raw"]
   },
-  "reporters": ["...", "parcel-reporter-static-files-copy"]
+  "optimizers": {
+    "*.{js,mjs,cjs}": ["@parcel/optimizer-terser"]
+  },
+  "reporters":  ["...", "parcel-reporter-static-files-copy"]
 }
