@@ -12,41 +12,54 @@ import FilterAltIcon from '@mui/icons-material/FilterAlt';
 import {dataset2} from "../Graph/data";
 
 import { useEffect, useRef, useState } from "react";
+import moment from "moment-timezone";
 import { handleDataAndClasses } from "../../../../utils/handleDataAndClasses/handleDataAndClasses";
 import { getAllGraphData, GraphDataDTO } from "../../../../api/GraphAPI";
 
+export const DAY_START = "06:00";
+export const DAY_END = "19:25";
 
-const DURATION = 300_000; // 2,5 min 
+export function computeDayWindow(tz: string): {start: number, end: number} {
+  const atTime = (hhmm: string) => moment.tz(tz)
+    .hour(parseInt(hhmm.slice(0, 2), 10))
+    .minute(parseInt(hhmm.slice(3, 5), 10))
+    .second(0).millisecond(0);
+  return {start: atTime(DAY_START).valueOf(), end: atTime(DAY_END).valueOf()};
+}
 
-const Visualisation = ({displayBars, graphData} : {
+const Visualisation = ({displayBars, graphData, installedPower, dayWindow} : {
   displayBars: boolean;
   graphData: GraphDataDTO | null;
+  installedPower?: number;
+  dayWindow: {start: number, end: number};
 }) => {
 
-  const [elapsed, setElapsed] = useState(0.1);
+  const [elapsed, setElapsed] = useState<number | null>(null);
   const previousElapsed = useRef(0);
   const [testGraphData, setTestGraphData] = useState<Array<any>>([]);
 
   let test: any[] = [];
 
   useEffect(() => {
-    const interval = window.setInterval(() => {
-      const now = new Date();
-      const timestamp = new Date("2026-12-4-11:22");
-      //console.log(new Date().getSeconds())
-      const start = new Date("2026-12-4-8:13").getTime();
-      const end = new Date("2026-12-4-16:53").getTime();
-      const elapsedTime = (Date.now() - start) % (end-start);
-      setElapsed(elapsedTime / (end-start));
-      console.log(now.getSeconds());
-    }, 1000);
+    const update = () => {
+      const now = Date.now();
+      if (now < dayWindow.start || now >= dayWindow.end) {
+        setElapsed(null);
+      } else {
+        setElapsed((now - dayWindow.start) / (dayWindow.end - dayWindow.start));
+      }
+    };
+    update();
+    const interval = window.setInterval(update, 1000);
 
     const reload = window.setInterval(() => {
       window.location.reload();
     }, 15 * 60 * 1000);
-    return () => window.clearInterval(interval);
-    return () => window.clearInterval(reload);
-  }, []);   
+    return () => {
+      window.clearInterval(interval);
+      window.clearInterval(reload);
+    };
+  }, [dayWindow.start, dayWindow.end]);   
 
   
   /* useEffect(() => {
@@ -66,11 +79,11 @@ const Visualisation = ({displayBars, graphData} : {
             <div className={style.times}>
               <div>
                 <img src={sunriseIcon} alt="sunrise" />
-                <span>8:13</span>
+                <span>{DAY_START}</span>
               </div>
               <div>
                 <img src={sunsetIcon} alt="sunrise" />
-                <span>16:53</span>
+                <span>{DAY_END}</span>
               </div>
             </div>
           </div>
@@ -94,7 +107,7 @@ const Visualisation = ({displayBars, graphData} : {
         </div>
       </div>
       <div className={style.containerRight}>
-       <Tiles target={graphData?.totalData.producedKWH ? Math.floor((Math.floor(graphData.totalData.producedKWH) * 1000 * 0.85) / 15) : 0} duration={3500}/>
+        <Tiles target={graphData?.totalData.producedKWH ? Math.floor((Math.floor(graphData.totalData.producedKWH) * 1000 * 0.85) / 15) : 0} duration={3500} installedPower={installedPower}/>
       </div>
     </div>
   )

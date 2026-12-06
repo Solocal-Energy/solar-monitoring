@@ -3,16 +3,18 @@ import qrImage from "../../../../assets/qrCodeRounded.png";
 import schoolImage from "../../../../assets/pv-anlage.png";
 import charginImage from "../../../../assets/smartphone.png";
 import { useState, useEffect } from "react";
+import { formatDefaultValueWithUnit } from "../../../../Component/utils/GraphUtils";
 
 type CounterProps = {
   target: number;
   duration?: number;
+  installedPower?: number;
 };
 
 const Tiles = ({
   target,
   duration = 1200,
-  
+  installedPower,
 }: CounterProps) => {
 
   const [count, setCount] = useState(0);
@@ -45,7 +47,7 @@ const Tiles = ({
       <div className={style.border}>
         <img className={style.tilesImg} src={schoolImage} alt="bild der schule" />
       </div>
-      <span>113,48 kWp</span>
+      {installedPower ? <span>{formatDefaultValueWithUnit(installedPower, "W")}p</span> : null}
       </div>
       <div className={style.border}>
         <img className={style.tilesImg} src={qrImage} alt="qrcode"></img>

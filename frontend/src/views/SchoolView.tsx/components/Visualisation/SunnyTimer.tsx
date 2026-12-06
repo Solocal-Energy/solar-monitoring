@@ -1,12 +1,12 @@
 import SunnyIcon from "@mui/icons-material/Sunny";
+import DarkModeIcon from "@mui/icons-material/DarkMode";
 import { Box } from "@mui/material";
 
 
-const SunnyTimer = ({elapsed}: {elapsed: number}) => {
-  
+const SunnyTimer = ({elapsed}: {elapsed: number | null}) => {
 
   // Fortschritt zwischen 0 und 1
-  const progress = elapsed;
+  const progress = elapsed ?? 0;
 
   // Parabelförmige Bahn innerhalb des SVG-Koordinatensystems
   const x = 20 + 360 * progress;
@@ -42,8 +42,8 @@ const SunnyTimer = ({elapsed}: {elapsed: number}) => {
           />
         </svg>}
 
-        {/* Sonne bewegt sich entlang der Kurve */}
-        <SunnyIcon
+        {/* Sonne bewegt sich entlang der Kurve, bei Nacht nicht sichtbar */}
+        {elapsed !== null && <SunnyIcon
           sx={{
             position: "absolute",
             left: `${(x / 400) * 100}%`,
@@ -52,7 +52,19 @@ const SunnyTimer = ({elapsed}: {elapsed: number}) => {
             fontSize: 32,
             color: "#ffb422",
           }}
-        />
+        />}
+
+        {/* Mond in der Mitte bei Nacht */}
+        {elapsed === null && <DarkModeIcon
+          sx={{
+            position: "absolute",
+            left: "50%",
+            top: "50%",
+            transform: "translate(-50%, -50%)",
+            fontSize: 24,
+            color: "#4254fb",
+          }}
+        />}
       </Box>
 
       {/* Timer-Anzeige */}

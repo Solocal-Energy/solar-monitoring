@@ -349,6 +349,9 @@ export default function DetailDashboardComponent(){
             navigate('/edit/System/'+data.id)
           }}>{t("views.dashboard.edit_system")}</Button>
         }
+        <Button style={{marginLeft:"5px", marginTop: "auto", marginBottom: "auto"}} variant="contained" onClick={() => {
+          navigate('/school/'+data.id)
+        }}>{t("views.dashboard.school_view")}</Button>
         {data.publicFlagOnlyProduction &&
           <Tooltip title={t("views.dashboard.unlock_more_access")}>
             <IconButton style={{marginLeft:"10px"}} color="warning" onClick={() => {

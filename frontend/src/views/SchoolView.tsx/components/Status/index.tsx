@@ -6,7 +6,7 @@ import RefreshIcon from '@mui/icons-material/Refresh';
 import style from "./index.module.css";
 
 const Status = ({elapsed, isOnline}:{
-  elapsed: number,
+  elapsed: number | null,
   isOnline: boolean,
 }) => {
   const date = new Date();
@@ -38,7 +38,7 @@ const Status = ({elapsed, isOnline}:{
       <div className={style.divider} />
       <div className={style.debug}>
         <Sunny />
-        <span>{elapsed.toFixed(3)}</span>
+        <span>{elapsed === null ? "night" : elapsed.toFixed(3)}</span>
       </div>
     </div>
   )

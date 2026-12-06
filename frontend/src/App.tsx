@@ -1,5 +1,5 @@
 import React, {lazy, Suspense, useState} from "react"
-import {BrowserRouter, Route, Routes} from "react-router-dom"
+import {BrowserRouter, Route, Routes, useLocation} from "react-router-dom"
 import "./main.css"
 import MenuBar from "./MenuBar"
 import {deleteCookie, getCookie, setCookie} from "./api/cookie"
@@ -35,6 +35,60 @@ interface Decoded {
   jti: string;
   sub: string;
   admin: boolean;
+}
+
+function AppRoutes({login, setLogin, internSetLogin}:{login:Login|undefined, setLogin:(l?:Login)=>void, internSetLogin:(l?:Login)=>void}) {
+  const location = useLocation()
+  return <>
+    {!location.pathname.startsWith("/school") && <MenuBar setLogin={internSetLogin}/>}
+    <Suspense fallback={
+      <div style={{display: 'flex', justifyContent: 'center', alignItems: 'center', height: '80vh'}}>
+        <CircularProgress />
+      </div>
+    }>
+      {login ? <Routes>
+        <Route path="/systems" element={<SystemsView/>}/>
+        <Route path="/createNewSystem" element={<CreateSystemView/>}/>
+        <Route path="/detailDashboard/:id" element={<DetailDashboard/>}/>
+        <Route path="/dd/:id" element={<DetailDashboard/>}/>
+        <Route path="/edit/System/:id" element={<EditSystemView/>}/>
+        <Route path="/Settings" element={<SettingsView/>}/>
+        <Route path="/compare" element={<SystemCompareView/>}/>
+        <Route path="/user" element={<UserView setLogin={setLogin}/>}/>
+        <Route path="/test" element={<TestView/>}/>
+        <Route path="/tags" element={<TagsView/>}/>
+        <Route path="/tag/:tagId" element={<TagAggregationView/>}/>
+        <Route path="/impressum" element={<ImpressumView/>}/>
+        <Route path="/privacypolicy" element={<PrivacyPolicyView/>}/>
+        <Route path="/share/:systemId/:secret" element={<ShareTokenView/>}/>
+        <Route path="/view-tokens" element={<ViewTokensView/>}/>
+        <Route path="/school/:id" element={<SchoolView />} />
+
+        <Route path="/" element={<StartPage/>}/>
+        <Route
+          path="*"
+          element={
+            <main style={{padding: "1rem"}}>
+              <h1>404</h1>
+              <p>There&apos;s nothing here!</p>
+            </main>
+          }/>
+      </Routes>:<Routes>
+        <Route path="/detailDashboard/:id" element={<DetailDashboard/>}/>
+        <Route path="/dd/:id" element={<DetailDashboard/>}/>
+        <Route path="/compare" element={<SystemCompareView/>}/>
+        <Route path="/systems" element={<SystemsView/>}/>
+        <Route path="/tag/:tagId" element={<TagAggregationView/>}/>
+        <Route path="/impressum" element={<ImpressumView/>}/>
+        <Route path="/privacypolicy" element={<PrivacyPolicyView/>}/>
+        <Route path="/reset-password" element={<PasswordResetPage/>}/>
+        <Route path="/share/:systemId/:secret" element={<ShareTokenView/>}/>
+        <Route path="/view-tokens" element={<ViewTokensView/>}/>
+        <Route path="/school/:id" element={<SchoolView />} />
+        <Route path="*" element={<StartPage/>}/> </Routes>
+      }
+    </Suspense>
+  </>
 }
 
 export default function App() {
@@ -79,53 +133,7 @@ export default function App() {
         />
         <BrowserRouter>
             <UserContext.Provider value={login}>
-               {/* <MenuBar setLogin={internSetLogin}/>  */}
-              <Suspense fallback={
-                <div style={{display: 'flex', justifyContent: 'center', alignItems: 'center', height: '80vh'}}>
-                  <CircularProgress />
-                </div>
-              }>
-                {login ? <Routes>
-                  <Route path="/systems" element={<SystemsView/>}/>
-                  <Route path="/createNewSystem" element={<CreateSystemView/>}/>
-                  <Route path="/detailDashboard/:id" element={<DetailDashboard/>}/>
-                  <Route path="/dd/:id" element={<DetailDashboard/>}/>
-                  <Route path="/edit/System/:id" element={<EditSystemView/>}/>
-                  <Route path="/Settings" element={<SettingsView/>}/>
-                  <Route path="/compare" element={<SystemCompareView/>}/>
-                  <Route path="/user" element={<UserView setLogin={setLogin}/>}/>
-                  <Route path="/test" element={<TestView/>}/>
-                  <Route path="/tags" element={<TagsView/>}/>
-                  <Route path="/tag/:tagId" element={<TagAggregationView/>}/>
-                  <Route path="/impressum" element={<ImpressumView/>}/>
-                  <Route path="/privacypolicy" element={<PrivacyPolicyView/>}/>
-                  <Route path="/share/:systemId/:secret" element={<ShareTokenView/>}/>
-                  <Route path="/view-tokens" element={<ViewTokensView/>}/>
-                  <Route path="/school" element={<SchoolView />} />
-
-                  <Route path="/" element={<StartPage/>}/>
-                  <Route
-                    path="*"
-                    element={
-                      <main style={{padding: "1rem"}}>
-                        <h1>404</h1>
-                        <p>There&apos;s nothing here!</p>
-                      </main>
-                    }/>
-                </Routes>:<Routes>
-                  <Route path="/detailDashboard/:id" element={<DetailDashboard/>}/>
-                  <Route path="/dd/:id" element={<DetailDashboard/>}/>
-                  <Route path="/compare" element={<SystemCompareView/>}/>
-                  <Route path="/systems" element={<SystemsView/>}/>
-                  <Route path="/tag/:tagId" element={<TagAggregationView/>}/>
-                  <Route path="/impressum" element={<ImpressumView/>}/>
-                  <Route path="/privacypolicy" element={<PrivacyPolicyView/>}/>
-                  <Route path="/reset-password" element={<PasswordResetPage/>}/>
-                  <Route path="/share/:systemId/:secret" element={<ShareTokenView/>}/>
-                  <Route path="/view-tokens" element={<ViewTokensView/>}/>
-                  <Route path="*" element={<StartPage/>}/> </Routes>
-                }
-              </Suspense>
+              <AppRoutes login={login} setLogin={setLogin} internSetLogin={internSetLogin}/>
             </UserContext.Provider>
         </BrowserRouter>
       </div>

@@ -446,6 +446,7 @@
     },
     dashboard: {
       edit_system: "System bearbeiten",
+      school_view: "Schulansicht",
       system_specs: "Systemspezifikationen",
       unlock_full_data: "Vollständige Daten entsperren",
       unlock_more_access: "Mehr Zugang erhalten",

@@ -1,44 +1,45 @@
 import { useState, useEffect } from "react";
+import { useParams } from "react-router-dom";
 import Header from "./components/Header";
 import Menu from "./components/Menu";
 import Quiz from "./components/Quiz";
-import Visualisation from "./components/Visualisation";
+import Visualisation, { computeDayWindow } from "./components/Visualisation";
 import style from "./index.module.css";
-import { getSystemInfo, SystemInformationsDTO } from "../../api/SolarSystemAPI";
+import { getSystemInfo, SolarSystemDTO } from "../../api/SolarSystemAPI";
 import { getAllGraphData, GraphDataDTO } from "../../api/GraphAPI";
 import Logo0 from "../../assets/Logo0.jpg";
 import Logo1 from "../../assets/Logo1.jpg";
 import Logo2 from "../../assets/Logo2.jpg";
 import Logo3 from "../../assets/solocalIcon.png";
 const SchoolView = () => {
+  const params = useParams()
   const [graphData, setGraphData] = useState<GraphDataDTO | null>(null);
-  const [systemInfo, setSystemInfo] = useState<SystemInformationsDTO | null>(null);
+  const [systemInfo, setSystemInfo] = useState<SolarSystemDTO | null>(null);
+  const [dayWindow, setDayWindow] = useState<{start: number, end: number} | null>(null);
   const [menuOpen, setMenuOpen] = useState(true);
   const [displayBars, setDisplayBars] = useState(false);
-  const today = new Date();
-  const start = new Date("" + today.getFullYear() + "-" + (today.getMonth() + 1) + "-" + today.getDate() + "-" + "06:00:00");
-  //console.log("--- ", start, start.getTime()); 
-  
- useEffect(() => {
-    getSystemInfo("6b06cd32ed9aca329d3f3791").then((info) => {
-      console.log("System info: ", info);
-    }).catch((err) => {
-      console.error("Error fetching system info: ", err);
-    });
-    getAllGraphData("6b06cd32ed9aca329d3f3791", 1795593000000, 1795631158260/* new Date().getTime() */).then((data) => {
-      setGraphData(data);
-      console.log(data);
-      //console.log(now, "graphdata: ", data);
-    }).catch((err) => {
-      console.log("Error fetching Graph Data: ", err);
-    })
-  }, []); 
 
-if (graphData === null) { return (
+ useEffect(() => {
+    if (!params.id) return;
+    getSystemInfo(""+params.id).then((info) => {
+      setSystemInfo(info);
+      const dayWindow = computeDayWindow(info.timezone || "UTC");
+      setDayWindow(dayWindow);
+      return getAllGraphData(""+params.id, dayWindow.start, dayWindow.end);
+    }).then((data) => {
+      if (data) {
+        setGraphData(data);
+      }
+    }).catch((err) => {
+      console.error("Error fetching school view data: ", err);
+    })
+  }, [params.id]);
+
+if (graphData === null || dayWindow === null) { return (
   <div>
     ... Loading
   </div>
-)} 
+)}
 
   return (
     <div className={style.page}>
@@ -58,6 +59,8 @@ if (graphData === null) { return (
           <Visualisation 
             displayBars={displayBars} 
             graphData={graphData}
+            installedPower={systemInfo?.maxInstalledSolarPower}
+            dayWindow={dayWindow}
           />
           <Quiz />
         </div>
