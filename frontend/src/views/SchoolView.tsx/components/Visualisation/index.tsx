@@ -9,7 +9,6 @@ import sunsetIcon from "../../../../assets/sunset.png";
 import SettingsIcon from '@mui/icons-material/Settings';
 import sunriseIcon from "../../../../assets/sunrise.png";
 import FilterAltIcon from '@mui/icons-material/FilterAlt';
-import {dataset2} from "../Graph/data";
 
 import { useEffect, useRef, useState } from "react";
 import moment from "moment-timezone";
@@ -19,26 +18,25 @@ import { getAllGraphData, GraphDataDTO } from "../../../../api/GraphAPI";
 export const DAY_START = "06:00";
 export const DAY_END = "19:25";
 
-export function computeDayWindow(tz: string): {start: number, end: number} {
+export function computeDayWindow(tz: string, daysBack = 0): {start: number, end: number} {
   const atTime = (hhmm: string) => moment.tz(tz)
+    .subtract(daysBack, "day")
     .hour(parseInt(hhmm.slice(0, 2), 10))
     .minute(parseInt(hhmm.slice(3, 5), 10))
     .second(0).millisecond(0);
   return {start: atTime(DAY_START).valueOf(), end: atTime(DAY_END).valueOf()};
 }
 
-const Visualisation = ({displayBars, graphData, installedPower, dayWindow} : {
+const Visualisation = ({displayBars, graphData, yesterdayData, installedPower, dayWindow} : {
   displayBars: boolean;
   graphData: GraphDataDTO | null;
+  yesterdayData: any[] | undefined;
   installedPower?: number;
   dayWindow: {start: number, end: number};
 }) => {
 
   const [elapsed, setElapsed] = useState<number | null>(null);
   const previousElapsed = useRef(0);
-  const [testGraphData, setTestGraphData] = useState<Array<any>>([]);
-
-  let test: any[] = [];
 
   useEffect(() => {
     const update = () => {
@@ -103,7 +101,7 @@ const Visualisation = ({displayBars, graphData, installedPower, dayWindow} : {
         </div>
       </div> 
           <div id="energyBall" className={style.hidden}></div>
-          <Graph data={graphData?.data}/>
+          <Graph data={graphData?.data} yesterdayData={yesterdayData}/>
         </div>
       </div>
       <div className={style.containerRight}>

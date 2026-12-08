@@ -14,6 +14,7 @@ import Logo3 from "../../assets/solocalIcon.png";
 const SchoolView = () => {
   const params = useParams()
   const [graphData, setGraphData] = useState<GraphDataDTO | null>(null);
+  const [yesterdayGraphData, setYesterdayGraphData] = useState<GraphDataDTO | null>(null);
   const [systemInfo, setSystemInfo] = useState<SolarSystemDTO | null>(null);
   const [dayWindow, setDayWindow] = useState<{start: number, end: number} | null>(null);
   const [menuOpen, setMenuOpen] = useState(true);
@@ -23,15 +24,26 @@ const SchoolView = () => {
     if (!params.id) return;
     getSystemInfo(""+params.id).then((info) => {
       setSystemInfo(info);
-      const dayWindow = computeDayWindow(info.timezone || "UTC");
+      const timezone = info.timezone || "UTC";
+      const dayWindow = computeDayWindow(timezone, 0);
       setDayWindow(dayWindow);
-      return getAllGraphData(""+params.id, dayWindow.start, dayWindow.end);
-    }).then((data) => {
-      if (data) {
-        setGraphData(data);
-      }
+      getAllGraphData(""+params.id, dayWindow.start, dayWindow.end).then((data) => {
+        if (data) {
+          setGraphData(data);
+        }
+      }).catch((err) => {
+        console.error("Error fetching school view data: ", err);
+      });
+      const yesterdayWindow = computeDayWindow(timezone, 1);
+      getAllGraphData(""+params.id, yesterdayWindow.start, yesterdayWindow.end).then((data) => {
+        if (data) {
+          setYesterdayGraphData(data);
+        }
+      }).catch((err) => {
+        console.error("Error fetching yesterday school view data: ", err);
+      });
     }).catch((err) => {
-      console.error("Error fetching school view data: ", err);
+      console.error("Error fetching school view system info: ", err);
     })
   }, [params.id]);
 
@@ -59,6 +71,7 @@ if (graphData === null || dayWindow === null) { return (
           <Visualisation 
             displayBars={displayBars} 
             graphData={graphData}
+            yesterdayData={yesterdayGraphData?.data}
             installedPower={systemInfo?.maxInstalledSolarPower}
             dayWindow={dayWindow}
           />
