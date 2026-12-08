@@ -5,47 +5,51 @@ import SunnyTimer from "./SunnyTimer";
 import style from "./index.module.css";
 import Groundlevel from "../Groundlevel";
 import clouds from "../../../../assets/overcast.png";
-import sunsetIcon from "../../../../assets/sunset.png";
 import SettingsIcon from '@mui/icons-material/Settings';
-import sunriseIcon from "../../../../assets/sunrise.png";
 import FilterAltIcon from '@mui/icons-material/FilterAlt';
 
 import { useEffect, useRef, useState } from "react";
 import moment from "moment-timezone";
 import { handleDataAndClasses } from "../../../../utils/handleDataAndClasses/handleDataAndClasses";
 import { getAllGraphData, GraphDataDTO } from "../../../../api/GraphAPI";
+import { formatSunTime, getSunTimes, LONGEST_DAY } from "../../../../utils/sunTimes";
 
-export const DAY_START = "06:00";
-export const DAY_END = "19:25";
-
+// Fixed data window covering the longest day, so the chart timeline is stable all year
 export function computeDayWindow(tz: string, daysBack = 0): {start: number, end: number} {
-  const atTime = (hhmm: string) => moment.tz(tz)
-    .subtract(daysBack, "day")
-    .hour(parseInt(hhmm.slice(0, 2), 10))
-    .minute(parseInt(hhmm.slice(3, 5), 10))
-    .second(0).millisecond(0);
-  return {start: atTime(DAY_START).valueOf(), end: atTime(DAY_END).valueOf()};
+  const day = moment.tz(tz).subtract(daysBack, "day").hour(0).minute(0).second(0).millisecond(0);
+  return {
+    start: day.clone().minute(LONGEST_DAY.start).valueOf(),
+    end: day.clone().minute(LONGEST_DAY.end).valueOf(),
+  };
 }
 
-const Visualisation = ({displayBars, graphData, yesterdayData, installedPower, dayWindow, testView} : {
+const Visualisation = ({displayBars, graphData, yesterdayData, installedPower, dayWindow, testView, timezone = "Europe/Berlin"} : {
   displayBars: boolean;
   graphData: GraphDataDTO | null;
   yesterdayData: any[] | undefined;
   installedPower?: number;
   dayWindow: {start: number, end: number};
   testView: boolean;
+  timezone?: string;
 }) => {
 
-  const [elapsed, setElapsed] = useState<number | null>(null);
+  const [sunFrac, setSunFrac] = useState<number | null>(null);
   const previousElapsed = useRef(0);
+
+  // Real sunrise/sunset for the day the window belongs to
+  const sunTimes = getSunTimes(new Date(dayWindow.start), timezone);
+
+  // Position of sunrise/sunset inside the full day window (same scale as the graph)
+  const sunriseFrac = (sunTimes.sunrise - dayWindow.start) / (dayWindow.end - dayWindow.start);
+  const sunsetFrac = (sunTimes.sunset - dayWindow.start) / (dayWindow.end - dayWindow.start);
 
   useEffect(() => {
     const update = () => {
       const now = Date.now();
-      if (now < dayWindow.start || now >= dayWindow.end) {
-        setElapsed(null);
+      if (now < sunTimes.sunrise || now >= sunTimes.sunset) {
+        setSunFrac(null);
       } else {
-        setElapsed((now - dayWindow.start) / (dayWindow.end - dayWindow.start));
+        setSunFrac((now - sunTimes.sunrise) / (sunTimes.sunset - sunTimes.sunrise));
       }
     };
     update();
@@ -58,7 +62,7 @@ const Visualisation = ({displayBars, graphData, yesterdayData, installedPower, d
       window.clearInterval(interval);
       window.clearInterval(reload);
     };
-  }, [dayWindow.start, dayWindow.end]);   
+  }, [sunTimes.sunrise, sunTimes.sunset]);
 
   
   /* useEffect(() => {
@@ -70,21 +74,17 @@ const Visualisation = ({displayBars, graphData, yesterdayData, installedPower, d
     <div className={style.container}>
       <div className={style.containerLeft}>
         <div className={style.visualisation}>
-          <Status elapsed={elapsed} isOnline={graphData?.isOnline ? graphData.isOnline : false}/>
+          <Status elapsed={sunFrac} isOnline={graphData?.isOnline ? graphData.isOnline : false}/>
           <div className={style.skybox}>
             {/* <img src={clouds} className={style.cloud} alt="wolken" /> */}
-            <SunnyTimer elapsed={elapsed} />
+            <SunnyTimer
+              sunFrac={sunFrac}
+              sunriseFrac={sunriseFrac}
+              sunsetFrac={sunsetFrac}
+              sunriseLabel={formatSunTime(sunTimes.sunrise, timezone)}
+              sunsetLabel={formatSunTime(sunTimes.sunset, timezone)}
+            />
             <div className={style.horizon}></div>
-            <div className={style.times}>
-              <div>
-                <img src={sunriseIcon} alt="sunrise" />
-                <span>{DAY_START}</span>
-              </div>
-              <div>
-                <img src={sunsetIcon} alt="sunrise" />
-                <span>{DAY_END}</span>
-              </div>
-            </div>
           </div>
           <Groundlevel
             displayBars={displayBars}

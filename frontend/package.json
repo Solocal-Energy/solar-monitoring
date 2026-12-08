@@ -41,7 +41,8 @@
     "react-i18next": "^17.0.7",
     "react-router-dom": "^6.30.3",
     "react-toastify": "^11.1.0",
-    "recharts": "^3.8.1"
+    "recharts": "^3.8.1",
+    "suncalc": "^2.1.4"
   },
   "devDependencies": {
     "@babel/preset-env": "^7.29.5",

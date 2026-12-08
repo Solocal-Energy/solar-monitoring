@@ -11,7 +11,7 @@ import Logo1 from "../../../../assets/Logo1.jpg";
 import Logo2 from "../../../../assets/Logo2.jpg";
 import Logo3 from "../../../../assets/solocalIcon.png";
 
-const SchoolViewBody = ({ systemInfo, graphData, yesterdayGraphData, dayWindow, defaultTestView = false, presetNav, onDebugData }: {
+const SchoolViewBody = ({ systemInfo, graphData, yesterdayGraphData, dayWindow, defaultTestView = false, presetNav, onDebugData, timezone }: {
   systemInfo: SolarSystemDTO | null;
   graphData: GraphDataDTO | null;
   yesterdayGraphData: GraphDataDTO | null;
@@ -19,6 +19,7 @@ const SchoolViewBody = ({ systemInfo, graphData, yesterdayGraphData, dayWindow, 
   defaultTestView?: boolean;
   presetNav?: { current: number; onPrev: () => void; onNext: () => void };
   onDebugData?: () => void;
+  timezone?: string;
 }) => {
   const [menuOpen, setMenuOpen] = useState(true);
   const [displayBars, setDisplayBars] = useState(false);
@@ -58,6 +59,7 @@ const SchoolViewBody = ({ systemInfo, graphData, yesterdayGraphData, dayWindow, 
             installedPower={systemInfo?.maxInstalledSolarPower}
             dayWindow={dayWindow}
             testView={testView}
+            timezone={timezone}
           />
           <Quiz />
         </div>

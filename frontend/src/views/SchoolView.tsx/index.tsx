@@ -47,6 +47,7 @@ const SchoolView = () => {
       yesterdayGraphData={yesterdayGraphData}
       dayWindow={dayWindow}
       onDebugData={() => navigate("/school-test/1")}
+      timezone={systemInfo?.timezone}
     />
   )
 

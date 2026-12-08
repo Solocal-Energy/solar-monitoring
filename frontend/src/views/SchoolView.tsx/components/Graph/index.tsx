@@ -12,6 +12,11 @@ import style from "./index.module.css";
 import BoltIcon from '@mui/icons-material/Bolt';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import { useEffect, useState } from 'react';
+import { LONGEST_DAY } from "../../../../utils/sunTimes";
+
+// Last 30-minute slot that starts inside the chart range
+const LAST_SLOT = LONGEST_DAY.end - 30;
+const SLOT_COUNT = Math.floor((LAST_SLOT - LONGEST_DAY.start) / 30) + 1;
 
 /**
  * Creates a custom muiX chart-composition with a scatterplot for the current data and a lineplot for yesterdaysdata.
@@ -25,7 +30,7 @@ export default function Graph({data, yesterdayData, testView} : {
 
   const [finalData, setFinalData] = useState<Array<GraphRow>>([]);
 
-  // Sums the PV generation (InputWatt) of all samples in a day into 30-minute slots (06:00 - 18:00) in kWh
+   // Sums the PV generation (InputWatt) of all samples in a day into 30-minute slots across the chart range in kWh
   function slotEnergy(inputData: any[] | undefined): Map<number, number> {
       const groupedData = new Map<number, number>();
 
@@ -43,7 +48,7 @@ export default function Graph({data, yesterdayData, testView} : {
 
           const slot = Math.floor(minutes / 30) * 30;
 
-          if (slot < 360 || slot > 1080) {
+          if (slot < LONGEST_DAY.start || slot > LAST_SLOT) {
               continue;
           }
 
@@ -57,7 +62,7 @@ export default function Graph({data, yesterdayData, testView} : {
       return groupedData;
   }
 
-  // Sums the load (InputWatt + GridWatt) of all samples in a day into 30-minute slots (06:00 - 18:00) in kWh
+  // Sums the load (InputWatt + GridWatt) of all samples in a day into 30-minute slots across the chart range in kWh
   function slotLoad(inputData: any[] | undefined): Map<number, number> {
       const groupedData = new Map<number, number>();
 
@@ -75,7 +80,7 @@ export default function Graph({data, yesterdayData, testView} : {
 
           const slot = Math.floor(minutes / 30) * 30;
 
-          if (slot < 360 || slot > 1080) {
+          if (slot < LONGEST_DAY.start || slot > LAST_SLOT) {
               continue;
           }
 
@@ -95,8 +100,8 @@ export default function Graph({data, yesterdayData, testView} : {
   function mapEnergyData(todaySlots: Map<number, number>, yesterdaySlots: Map<number, number>, todayLoadSlots: Map<number, number>): Array<GraphRow> {
       const result: Array<GraphRow> = [];
 
-      for (let i = 0; i < 25; i++) {
-          const time = 360 + i * 30;
+      for (let i = 0; i < SLOT_COUNT; i++) {
+          const time = LONGEST_DAY.start + i * 30;
           const gestern = yesterdaySlots.has(time) ? Math.round(yesterdaySlots.get(time)!) : null;
           const count = todaySlots.has(time) ? Math.round(todaySlots.get(time)!) : 0;
           const loadHeute = todayLoadSlots.has(time) ? Math.round(todayLoadSlots.get(time)!) : null;
@@ -143,8 +148,8 @@ const yAxisMax = Math.max(15, Math.ceil(maxValue) + 1);
             id: 'time',
             scaleType: 'linear',
             dataKey: 'time',
-            min: 300,
-            max: 1120,
+            min: LONGEST_DAY.start,
+            max: LONGEST_DAY.end,
             tickNumber: 30,
             valueFormatter: (value: number) =>
               String(value / 60).includes(".")
@@ -208,7 +213,7 @@ const yAxisMax = Math.max(15, Math.ceil(maxValue) + 1);
         ))}
         <ScatterPlot />
         <ChartsXAxis axisId="time" />
-        <ChartsYAxis axisId="value" />
+        <ChartsYAxis axisId="value" width={36} />
         <ChartsTooltip />
       </ChartsContainer>
       <div className={style.yAxisLabel}>

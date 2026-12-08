@@ -37,6 +37,7 @@ const SchoolTestView = () => {
       yesterdayGraphData={mock.yesterdayGraphData}
       dayWindow={computeDayWindow(TZ, 0)}
       defaultTestView
+      timezone={TZ}
       presetNav={{
         current,
         onPrev: () => step(-1),

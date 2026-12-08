@@ -5,6 +5,7 @@ import {
   SolarSystemPublicMode,
 } from "../../api/SolarSystemAPI";
 import { GraphDataDTO, GraphDataSample, TotalData } from "../../api/GraphAPI";
+import { getSunTimes } from "../../utils/sunTimes";
 
 const TZ = "Europe/Berlin";
 const SAMPLE_STEP_MIN = 5;
@@ -68,36 +69,39 @@ export const PRESETS: Record<string, PresetConfig> = {
   },
 };
 
-const SUNRISE_H = 7;
-const SUNSET_H = 17.5;
-
 // Deterministic small noise so re-renders do not change the data
 function noise(t: number, seed: number): number {
   return 1 + 0.05 * Math.sin(t / 137 + seed * 7) * Math.sin(t / 53 + seed);
 }
 
-function solarAt(hour: number, peakWatt: number): number {
-  const frac = (hour - SUNRISE_H) / (SUNSET_H - SUNRISE_H);
+// Solar bell curve between the real sunrise/sunset (decimal hours in the tz)
+function solarAt(hour: number, peakWatt: number, sunriseH: number, sunsetH: number): number {
+  const frac = (hour - sunriseH) / (sunsetH - sunriseH);
   if (frac <= 0 || frac >= 1) {
     return 0;
   }
   return peakWatt * Math.pow(Math.sin(Math.PI * frac), 1.5);
 }
 
-function baseLoadAt(hour: number, baseWatt: number): number {
-  const center = 12.5;
+function baseLoadAt(hour: number, baseWatt: number, centerH: number): number {
   const width = 6;
-  const bump = Math.exp(-Math.pow(hour - center, 2) / (2 * width * width));
+  const bump = Math.exp(-Math.pow(hour - centerH, 2) / (2 * width * width));
   return baseWatt * (0.35 + 0.65 * bump);
 }
 
-function buildSamples(peakWatt: number, baseLoadWatt: number, endAt: moment.Moment, seed: number): GraphDataSample[] {
+interface SunWindow {
+  sunriseH: number;
+  sunsetH: number;
+  centerH: number;
+}
+
+function buildSamples(peakWatt: number, baseLoadWatt: number, endAt: moment.Moment, sun: SunWindow, seed: number): GraphDataSample[] {
   const start = endAt.clone().startOf("day");
   const samples: GraphDataSample[] = [];
   for (let t = start; t.isBefore(endAt); t.add(SAMPLE_STEP_MIN, "minutes")) {
     const hour = t.hour() + t.minute() / 60;
-    const solar = solarAt(hour, peakWatt) * noise(t.valueOf(), seed);
-    const base = baseLoadAt(hour, baseLoadWatt) * noise(t.valueOf() + 1, seed + 1);
+    const solar = solarAt(hour, peakWatt, sun.sunriseH, sun.sunsetH) * noise(t.valueOf(), seed);
+    const base = baseLoadAt(hour, baseLoadWatt, sun.centerH) * noise(t.valueOf() + 1, seed + 1);
     samples.push({
       time: t.valueOf(),
       InputWatt: Math.round(solar),
@@ -174,9 +178,20 @@ export function getMockData(preset: string): MockDayData | null {
   }
 
   const now = moment.tz(TZ);
-  const todaySamples = buildSamples(cfg.solarPeakWatt, cfg.baseLoadWatt, now, 1);
+  const toHour = (epoch: number) => {
+    const m = moment.tz(epoch, TZ);
+    return m.hour() + m.minute() / 60;
+  };
+  const sunToday = getSunTimes(now.toDate(), TZ);
+  const sunYesterday = getSunTimes(now.clone().subtract(1, "day").toDate(), TZ);
+  const sunWindow = (s: { sunrise: number; sunset: number }): SunWindow => {
+    const sunriseH = toHour(s.sunrise);
+    const sunsetH = toHour(s.sunset);
+    return { sunriseH, sunsetH, centerH: (sunriseH + sunsetH) / 2 };
+  };
+  const todaySamples = buildSamples(cfg.solarPeakWatt, cfg.baseLoadWatt, now, sunWindow(sunToday), 1);
   const yesterdayEnd = now.clone().subtract(1, "day").endOf("day");
-  const yesterdaySamples = buildSamples(cfg.yesterdayPeakWatt, cfg.baseLoadWatt, yesterdayEnd, 2);
+  const yesterdaySamples = buildSamples(cfg.yesterdayPeakWatt, cfg.baseLoadWatt, yesterdayEnd, sunWindow(sunYesterday), 2);
 
   return {
     systemInfo: buildMockSystem(cfg),
