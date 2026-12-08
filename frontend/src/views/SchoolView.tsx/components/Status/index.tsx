@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import { Sunny } from '@mui/icons-material';
 import { Wifi } from '@mui/icons-material';
@@ -9,7 +10,11 @@ const Status = ({elapsed, isOnline}:{
   elapsed: number | null,
   isOnline: boolean,
 }) => {
-  const date = new Date();
+  const [date, setDate] = useState(() => new Date());
+  useEffect(() => {
+    const t = window.setInterval(() => setDate(new Date()), 1000);
+    return () => window.clearInterval(t);
+  }, []);
   const hh = date.getHours() < 10 ? "0" + date.getHours() : date.getHours();
   const mm = date.getMinutes() < 10 ? "0" + date.getMinutes() : date.getMinutes();
   const ss = date.getSeconds() < 10 ? "0" + date.getSeconds() : date.getSeconds();

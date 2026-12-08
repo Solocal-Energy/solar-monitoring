@@ -55,12 +55,13 @@ const Visualisation = ({displayBars, graphData, yesterdayData, installedPower, d
     update();
     const interval = window.setInterval(update, 1000);
 
-    const reload = window.setInterval(() => {
-      window.location.reload();
-    }, 15 * 60 * 1000);
+    // is this still needed if backend update is performed?
+    // const reload = window.setInterval(() => {
+    //   window.location.reload();
+    // }, 15 * 60 * 1000);
     return () => {
       window.clearInterval(interval);
-      window.clearInterval(reload);
+      // window.clearInterval(reload);
     };
   }, [sunTimes.sunrise, sunTimes.sunset]);
 

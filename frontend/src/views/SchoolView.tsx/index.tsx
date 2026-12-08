@@ -13,15 +13,16 @@ const SchoolView = () => {
   const [systemInfo, setSystemInfo] = useState<SolarSystemDTO | null>(null);
   const [dayWindow, setDayWindow] = useState<{start: number, end: number} | null>(null);
 
- useEffect(() => {
+  useEffect(() => {
     if (!params.id) return;
-    getSystemInfo(""+params.id).then((info) => {
-      setSystemInfo(info);
-      const timezone = info.timezone || "UTC";
+    let timeout: number;
+    let cancelled = false;
+
+    const loadGraphData = (timezone: string) => {
       const dayWindow = computeDayWindow(timezone, 0);
       setDayWindow(dayWindow);
       getAllGraphData(""+params.id, dayWindow.start, dayWindow.end).then((data) => {
-        if (data) {
+        if (data && !cancelled) {
           setGraphData(data);
         }
       }).catch((err) => {
@@ -29,15 +30,37 @@ const SchoolView = () => {
       });
       const yesterdayWindow = computeDayWindow(timezone, 1);
       getAllGraphData(""+params.id, yesterdayWindow.start, yesterdayWindow.end).then((data) => {
-        if (data) {
+        if (data && !cancelled) {
           setYesterdayGraphData(data);
         }
       }).catch((err) => {
         console.error("Error fetching yesterday school view data: ", err);
       });
+    };
+
+    const scheduleNextRefresh = (timezone: string) => {
+      const delay = 5 * 60 * 1000 - (Date.now() % (5 * 60 * 1000));
+      timeout = window.setTimeout(() => {
+        if (cancelled) return;
+        loadGraphData(timezone);
+        scheduleNextRefresh(timezone);
+      }, delay);
+    };
+
+    getSystemInfo(""+params.id).then((info) => {
+      if (cancelled) return;
+      setSystemInfo(info);
+      const timezone = info.timezone || "UTC";
+      loadGraphData(timezone);
+      scheduleNextRefresh(timezone);
     }).catch((err) => {
       console.error("Error fetching school view system info: ", err);
-    })
+    });
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timeout);
+    };
   }, [params.id]);
 
   return (
