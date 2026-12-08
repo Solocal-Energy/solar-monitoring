@@ -19,6 +19,7 @@ const SchoolView = () => {
   const [dayWindow, setDayWindow] = useState<{start: number, end: number} | null>(null);
   const [menuOpen, setMenuOpen] = useState(true);
   const [displayBars, setDisplayBars] = useState(false);
+  const [testView, setTestView] = useState(false);
 
  useEffect(() => {
     if (!params.id) return;
@@ -62,18 +63,21 @@ if (graphData === null || dayWindow === null) { return (
         setDisplayBars={setDisplayBars} 
       />
       <div className={style.verticalContainer}>
-        <Header 
+        <Header
           schoolname={systemInfo?.name}
-          menuOpen={menuOpen} 
-          setMenuOpen={setMenuOpen} 
+          menuOpen={menuOpen}
+          setMenuOpen={setMenuOpen}
+          testView={testView}
+          setTestView={setTestView}
         />
         <div className={style.horizontalContainer}>
-          <Visualisation 
-            displayBars={displayBars} 
+          <Visualisation
+            displayBars={displayBars}
             graphData={graphData}
             yesterdayData={yesterdayGraphData?.data}
             installedPower={systemInfo?.maxInstalledSolarPower}
             dayWindow={dayWindow}
+            testView={testView}
           />
           <Quiz />
         </div>

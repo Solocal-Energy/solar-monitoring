@@ -1,0 +1,67 @@
+.donut {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 10px;
+}
+
+.donutBorder {
+  position: relative;
+  width: 124px;
+  height: 124px;
+}
+
+
+
+.center {
+  position: absolute;
+  width: 124px;
+  height: 124px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 3;
+}
+
+.autarky {
+  color: black;
+  font-size: 18px;
+}
+
+.label {
+  color: black;
+  font-size: 14px;
+}
+
+.legend {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 6px;
+}
+
+.legendRow {
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+}
+
+.solarDot, .gridDot, .feedInDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 100%;
+  margin-right: 6px;
+}
+
+.solarDot {
+  background-color: #ffb422;
+}
+
+.gridDot {
+  background-color: #4254fb;
+}
+
+.feedInDot {
+  background-color: #43a047;
+}

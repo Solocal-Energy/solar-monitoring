@@ -5,10 +5,14 @@ import lightBulbIcon from "../../../../assets/lightBulb.png";
 import school from "../../../../assets/finalSchool.svg";
 import { PieChart } from '@mui/x-charts/PieChart';
 import { GraphDataDTO } from "../../../../api/GraphAPI";
+import AutarkyDonut from "../AutarkyDonut";
+import GridFlowBar from "../GridFlowBar";
+import SolarGauge from "../SolarGauge";
 
-const Groundlevel = ({ displayBars, graphData }: {
+const Groundlevel = ({ displayBars, graphData, testView }: {
   displayBars: boolean,
-  graphData: GraphDataDTO | null
+  graphData: GraphDataDTO | null,
+  testView: boolean
 }) => {
 
   const changeWatts = (value:number | undefined) => {
@@ -43,57 +47,73 @@ const Groundlevel = ({ displayBars, graphData }: {
     <div className={style.groundlevel}>
       <img className={style.school} src={school} alt="School" />
       <div className={style.charts} >
-        <div className={style.chart}>
-          <div className={style.chartBorder}>
-            <div className={style.chartPercentage1}>
-              <span>{Math.round(calculatePercentage(graphData?.currentValues?.outputWatt, 113))}%</span>
+        {testView ? (
+          <>
+            <div className={style.testPanel}>
+              <AutarkyDonut graphData={graphData} />
             </div>
-            <PieChart
-              series={[
-                {
-                  innerRadius: 20,
-                  outerRadius: 45,
-                  data: [
-                    { id: 0, value: calculatePercentage(graphData?.currentValues?.outputWatt, 113), label: 'current', color: '#ffb422' },
-                    { id: 1, label: 'empty', value: 100 - calculatePercentage(graphData?.currentValues?.outputWatt, 113), color: '#fff' },
-                  ],
-                },   
-              ]}
-              hideLegend={true}
-              width={90}
-              height={90}
-            />
-          </div>
-          <span className={style.chartLegend}>Erzeugung: {changeWatts(graphData?.currentValues?.outputWatt)} kW</span>
-        </div>
-        <div className={style.chart}>
-          <div className={style.chartBorder}>
-            <div className={style.chartPercentage2}>
-              <span>{Math.round(calculatePercentage(graphData?.currentValues?.gridWatt, 50))}%</span>
+            <div className={style.gaugePanel}>
+              <SolarGauge
+                inputWatt={graphData?.currentValues?.inputWatt}
+                gridWatt={graphData?.currentValues?.gridWatt}
+              />
             </div>
-            <PieChart
-              series={[
-                {
-                  innerRadius: 35,
-                  outerRadius: 70,
-                  data: [
-                    { label: 'current', value: calculatePercentage(graphData?.currentValues?.gridWatt, 50), color: '#4254fb' },
-                    { label: 'empty', value: 100 - calculatePercentage(graphData?.currentValues?.gridWatt, 50), color: '#fff' },
-                  ],  
-                }
-              ]}
-              width={140}
-              height= {140}
-              hideLegend={true}
-          />
-          </div>
-          <div className={style.multilineLegend}>
-            <span className={style.chartLegend}>benötigte Leistung:</span>
-            <span className={style.chartLegend}>{changeWatts(graphData?.currentValues?.gridWatt)} kW</span>
-          </div>
-          
-        </div>
-      </div> 
+          </>
+        ) : (
+          <>
+            <div className={style.chart}>
+              <div className={style.chartBorder}>
+                <div className={style.chartPercentage1}>
+                  <span>{Math.round(calculatePercentage(graphData?.currentValues?.outputWatt, 113))}%</span>
+                </div>
+                <PieChart
+                  series={[
+                    {
+                      innerRadius: 20,
+                      outerRadius: 45,
+                      data: [
+                        { id: 0, value: calculatePercentage(graphData?.currentValues?.outputWatt, 113), label: 'current', color: '#ffb422' },
+                        { id: 1, label: 'empty', value: 100 - calculatePercentage(graphData?.currentValues?.outputWatt, 113), color: '#fff' },
+                      ],
+                    },
+                  ]}
+                  hideLegend={true}
+                  width={90}
+                  height={90}
+                />
+              </div>
+              <span className={style.chartLegend}>Erzeugung: {changeWatts(graphData?.currentValues?.outputWatt)} kW</span>
+            </div>
+            <div className={style.chart}>
+              <div className={style.chartBorder}>
+                <div className={style.chartPercentage2}>
+                  <span>{Math.round(calculatePercentage(graphData?.currentValues?.gridWatt, 50))}%</span>
+                </div>
+                <PieChart
+                  series={[
+                    {
+                      innerRadius: 35,
+                      outerRadius: 70,
+                      data: [
+                        { label: 'current', value: calculatePercentage(graphData?.currentValues?.gridWatt, 50), color: '#4254fb' },
+                        { label: 'empty', value: 100 - calculatePercentage(graphData?.currentValues?.gridWatt, 50), color: '#fff' },
+                      ],
+                    }
+                  ]}
+                  width={140}
+                  height= {140}
+                  hideLegend={true}
+              />
+              </div>
+              <div className={style.multilineLegend}>
+                <span className={style.chartLegend}>benötigte Leistung:</span>
+                <span className={style.chartLegend}>{changeWatts(graphData?.currentValues?.gridWatt)} kW</span>
+              </div>
+
+            </div>
+          </>
+        )}
+      </div>
 
       {displayBars ?
         <>
@@ -127,8 +147,15 @@ const Groundlevel = ({ displayBars, graphData }: {
       <div className={style.powerDot}></div>
       <div className={style.powerCable2}></div>
       <div className={style.powerDot2}></div>
-      <div className={style.powerLine}>
-        <img src={powerlineIcon} alt="powerline" />
+      <div className={style.poleArea}>
+        <div className={style.powerLine}>
+          <img src={powerlineIcon} alt="powerline" />
+        </div>
+        {testView && (
+          <div className={style.poleBar}>
+            <GridFlowBar gridWatt={graphData?.currentValues?.gridWatt} />
+          </div>
+        )}
       </div>
 
     </div>

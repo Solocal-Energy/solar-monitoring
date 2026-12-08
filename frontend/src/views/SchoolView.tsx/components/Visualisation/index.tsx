@@ -27,12 +27,13 @@ export function computeDayWindow(tz: string, daysBack = 0): {start: number, end:
   return {start: atTime(DAY_START).valueOf(), end: atTime(DAY_END).valueOf()};
 }
 
-const Visualisation = ({displayBars, graphData, yesterdayData, installedPower, dayWindow} : {
+const Visualisation = ({displayBars, graphData, yesterdayData, installedPower, dayWindow, testView} : {
   displayBars: boolean;
   graphData: GraphDataDTO | null;
   yesterdayData: any[] | undefined;
   installedPower?: number;
   dayWindow: {start: number, end: number};
+  testView: boolean;
 }) => {
 
   const [elapsed, setElapsed] = useState<number | null>(null);
@@ -85,9 +86,10 @@ const Visualisation = ({displayBars, graphData, yesterdayData, installedPower, d
               </div>
             </div>
           </div>
-          <Groundlevel 
+          <Groundlevel
             displayBars={displayBars}
             graphData={graphData}
+            testView={testView}
           />
       <div className={style.underground}>
         <div className={style.conveyor}>
@@ -101,7 +103,7 @@ const Visualisation = ({displayBars, graphData, yesterdayData, installedPower, d
         </div>
       </div> 
           <div id="energyBall" className={style.hidden}></div>
-          <Graph data={graphData?.data} yesterdayData={yesterdayData}/>
+          <Graph data={graphData?.data} yesterdayData={yesterdayData} testView={testView}/>
         </div>
       </div>
       <div className={style.containerRight}>

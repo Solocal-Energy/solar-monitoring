@@ -1,0 +1,120 @@
+.bar {
+  position: relative;
+  width: 240px;
+  margin-top: 10px;
+}
+
+.labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  color: #444;
+  margin-bottom: 4px;
+}
+
+.track {
+  position: relative;
+  height: 20px;
+  background-color: #f0f0f0;
+  border-radius: 3px;
+  overflow: visible;
+}
+
+.centerLine {
+  position: absolute;
+  left: 50%;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  transform: translateX(-1px);
+  background-color: #303843;
+  z-index: 3;
+}
+
+.fillConsumption {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  height: 100%;
+  background-color: #e53935;
+  border-radius: 0 3px 3px 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  box-sizing: border-box;
+  overflow: visible;
+}
+
+.fillConsumptionOverflow {
+  position: absolute;
+  left: 100%;
+  top: 0;
+  height: 100%;
+  background-color: #8e0000;
+}
+
+.fillFeedIn {
+  position: absolute;
+  right: 50%;
+  top: 0;
+  height: 100%;
+  background-color: #43a047;
+  border-radius: 3px 0 0 3px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  box-sizing: border-box;
+  overflow: visible;
+}
+
+.fillFeedInOverflow {
+  position: absolute;
+  right: 100%;
+  top: 0;
+  height: 100%;
+  background-color: #1b5e20;
+}
+
+.valueInside {
+  color: #fff;
+  font-size: 12px;
+  padding: 0 4px;
+  white-space: nowrap;
+  z-index: 2;
+}
+
+.valueOutside {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 12px;
+  color: #303843;
+  white-space: nowrap;
+  z-index: 4;
+}
+
+.noValue, .zeroValue {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(6px, -50%);
+  font-size: 12px;
+  color: #303843;
+  z-index: 4;
+  white-space: nowrap;
+}
+
+.marks {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  color: #444;
+  margin-top: 3px;
+}
+
+.marks .zero {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}

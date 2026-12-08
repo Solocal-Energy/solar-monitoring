@@ -16,11 +16,12 @@ import { useEffect, useState } from 'react';
 /**
  * Creates a custom muiX chart-composition with a scatterplot for the current data and a lineplot for yesterdaysdata.
  */
-export default function Graph({data, yesterdayData} : {
+export default function Graph({data, yesterdayData, testView} : {
   data: any[] | undefined;
   yesterdayData?: any[] | undefined;
+  testView?: boolean;
 }) {
-  type GraphRow = { time: number, gestern: number | null, heute: number | null }
+  type GraphRow = { time: number, gestern: number | null, heute: number | null, loadHeute: number | null }
 
   const [finalData, setFinalData] = useState<Array<GraphRow>>([]);
 
@@ -56,21 +57,55 @@ export default function Graph({data, yesterdayData} : {
       return groupedData;
   }
 
+  // Sums the load (InputWatt + GridWatt) of all samples in a day into 30-minute slots (06:00 - 18:00) in kWh
+  function slotLoad(inputData: any[] | undefined): Map<number, number> {
+      const groupedData = new Map<number, number>();
+
+      if (!inputData) {
+          return groupedData;
+      }
+
+      for (const entry of inputData) {
+          if (entry.time == null || entry.GridWatt == null) {
+              continue;
+          }
+
+          const date = new Date(entry.time);
+          const minutes = date.getHours() * 60 + date.getMinutes();
+
+          const slot = Math.floor(minutes / 30) * 30;
+
+          if (slot < 360 || slot > 1080) {
+              continue;
+          }
+
+          const duration = entry.Duration ?? 300;
+          const loadWatt = (entry.InputWatt ?? 0) + entry.GridWatt;
+
+          const kWh = (loadWatt * duration) / 3600000;
+
+          groupedData.set(slot, (groupedData.get(slot) ?? 0) + kWh);
+      }
+
+      return groupedData;
+  }
+
   // Builds the chart rows: one 1kWh scatter dot per whole kWh produced in a slot today,
   // plus the rounded kWh value of the same slot yesterday on every row (line)
-  function mapEnergyData(todaySlots: Map<number, number>, yesterdaySlots: Map<number, number>): Array<GraphRow> {
+  function mapEnergyData(todaySlots: Map<number, number>, yesterdaySlots: Map<number, number>, todayLoadSlots: Map<number, number>): Array<GraphRow> {
       const result: Array<GraphRow> = [];
 
       for (let i = 0; i < 25; i++) {
           const time = 360 + i * 30;
           const gestern = yesterdaySlots.has(time) ? Math.round(yesterdaySlots.get(time)!) : null;
           const count = todaySlots.has(time) ? Math.round(todaySlots.get(time)!) : 0;
+          const loadHeute = todayLoadSlots.has(time) ? Math.round(todayLoadSlots.get(time)!) : null;
 
           for (let h = count; h >= 1; h--) {
-              result.push({ time, gestern, heute: h });
+              result.push({ time, gestern, heute: h, loadHeute });
           }
           if (count === 0) {
-              result.push({ time, gestern, heute: null });
+              result.push({ time, gestern, heute: null, loadHeute });
           }
       }
 
@@ -81,7 +116,7 @@ export default function Graph({data, yesterdayData} : {
     if (data === undefined && yesterdayData === undefined) {
       return;
     }
-    setFinalData(mapEnergyData(slotEnergy(data), slotEnergy(yesterdayData)));
+    setFinalData(mapEnergyData(slotEnergy(data), slotEnergy(yesterdayData), slotLoad(data)));
   }, [data, yesterdayData])
 
  // calculate gridpositions based on given timeslots for full and half hours
@@ -93,7 +128,7 @@ const gridPositions = times
     return (times[i] + time) / 2;
   });
 
-const maxValue = finalData.reduce((max, d) => Math.max(max, d.heute ?? 0, d.gestern ?? 0), 0);
+const maxValue = finalData.reduce((max, d) => Math.max(max, d.heute ?? 0, d.gestern ?? 0, d.loadHeute ?? 0), 0);
 const yAxisMax = Math.max(15, Math.ceil(maxValue) + 1);
 
   return (
@@ -146,9 +181,23 @@ const yAxisMax = Math.max(15, Math.ceil(maxValue) + 1);
             color: '#ffb422',
             markerSize: 4,
           },
+          ...(testView ? [{
+            type: 'line' as const,
+            id: 'loadHeute',
+            dataKey: 'loadHeute',
+            label: 'last',
+            xAxisId: 'time',
+            yAxisId: 'value',
+            color: '#000000',
+          }] : []),
         ]}
       >
-        <LinePlot />
+        <LinePlot
+          slotProps={{
+            line: (ownerState) =>
+              ownerState.seriesId === 'loadHeute' ? { strokeDasharray: '5 5' } : {},
+          }}
+        />
         <ChartsGrid vertical={false} />
         {gridPositions.map((position) => (
           <ChartsReferenceLine
@@ -179,6 +228,13 @@ const yAxisMax = Math.max(15, Math.ceil(maxValue) + 1);
             <span className={style.line}></span>
             <span></span>
           </div>
+          {testView &&
+            <div className={style.row}>
+              <span>Lastverbrauch heute:</span>
+              <span className={style.dashedLine}></span>
+              <span></span>
+            </div>
+          }
         </div>
     </div>
   );

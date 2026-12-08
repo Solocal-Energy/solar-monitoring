@@ -54,3 +54,10 @@
   margin: 10px;
   border-radius: 3px;
 }
+
+.dashedLine {
+  width: 15px;
+  height: 0;
+  border-top: 2px dashed #000000;
+  margin: 10px;
+}

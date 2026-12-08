@@ -1,0 +1,44 @@
+.gauge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 112px;
+}
+
+.gaugeBox {
+  position: relative;
+  width: 112px;
+  height: 66px;
+}
+
+.percent {
+  position: absolute;
+  left: 0;
+  width: 112px;
+  text-align: center;
+  bottom: 12px;
+  font-size: 16px;
+  color: #303843;
+}
+
+.labels {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 3px;
+  font-size: 14px;
+  color: #444;
+}
+
+.title {
+  font-size: 14px;
+  color: #303843;
+}
+
+.solarValue {
+  color: #e08a00;
+}
+
+.loadValue {
+  color: #303843;
+}

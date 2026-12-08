@@ -23,3 +23,9 @@
   width: 60%;
   height: 85%;
 }
+
+.toggle {
+  margin-left: auto;
+  font-size: 14px;
+  text-transform: none;
+}
