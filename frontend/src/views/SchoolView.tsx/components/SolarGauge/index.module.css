@@ -35,6 +35,11 @@
   color: #303843;
 }
 
+.valueRow {
+  white-space: nowrap;
+  font-size: 12px;
+}
+
 .solarValue {
   color: #e08a00;
 }

@@ -62,7 +62,7 @@ const SolarGauge = ({ inputWatt, gridWatt }: {
       </div>
       <div className={style.labels}>
         <span className={style.title}>Current load</span>
-        <span>
+        <span className={style.valueRow}>
           <span className={style.solarValue}>{solar === null ? "–" : formatKw(solar) + " kW"}</span>
           {" / "}
           <span className={style.loadValue}>{load === null ? "–" : formatKw(load) + " kW"}</span>

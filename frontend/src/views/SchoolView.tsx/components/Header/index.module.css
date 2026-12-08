@@ -29,3 +29,14 @@
   font-size: 14px;
   text-transform: none;
 }
+
+.presetNav {
+  margin-left: 8px;
+  padding: 4px;
+}
+
+.debugBtn {
+  margin-left: 8px;
+  font-size: 14px;
+  text-transform: none;
+}

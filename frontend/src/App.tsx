@@ -30,6 +30,7 @@ const PasswordResetPage = lazy(() => import("./views/PasswordResetPage"));
 const ShareTokenView = lazy(() => import("./views/ShareTokenView"));
 const ViewTokensView = lazy(() => import("./views/ViewTokensView"));
 const SchoolView = lazy(() => import("./views/SchoolView.tsx/index"));
+const SchoolTestView = lazy(() => import("./views/SchoolTestView"));
 
 interface Decoded {
   jti: string;
@@ -63,6 +64,7 @@ function AppRoutes({login, setLogin, internSetLogin}:{login:Login|undefined, set
         <Route path="/share/:systemId/:secret" element={<ShareTokenView/>}/>
         <Route path="/view-tokens" element={<ViewTokensView/>}/>
         <Route path="/school/:id" element={<SchoolView />} />
+        <Route path="/school-test/:preset" element={<SchoolTestView />} />
 
         <Route path="/" element={<StartPage/>}/>
         <Route
@@ -85,6 +87,7 @@ function AppRoutes({login, setLogin, internSetLogin}:{login:Login|undefined, set
         <Route path="/share/:systemId/:secret" element={<ShareTokenView/>}/>
         <Route path="/view-tokens" element={<ViewTokensView/>}/>
         <Route path="/school/:id" element={<SchoolView />} />
+        <Route path="/school-test/:preset" element={<SchoolTestView />} />
         <Route path="*" element={<StartPage/>}/> </Routes>
       }
     </Suspense>
