@@ -24,6 +24,7 @@ const SchoolViewBody = ({ systemInfo, graphData, yesterdayGraphData, dayWindow, 
   const [menuOpen, setMenuOpen] = useState(true);
   const [displayBars, setDisplayBars] = useState(false);
   const [testView, setTestView] = useState(defaultTestView);
+  const [isAdvancedDepiction, setIsAdvancedDepiction] = useState(true);
 
   if (graphData === null || dayWindow === null) {
     return (
@@ -40,6 +41,12 @@ const SchoolViewBody = ({ systemInfo, graphData, yesterdayGraphData, dayWindow, 
         setMenuOpen={setMenuOpen}
         displayBars={displayBars}
         setDisplayBars={setDisplayBars}
+        testView={testView}
+        setTestView={setTestView}
+        presetNav={presetNav}
+        onDebugData={onDebugData}
+        isAdvancedDepiction={isAdvancedDepiction}
+        setIsAdvancedDepiction={setIsAdvancedDepiction}
       />
       <div className={style.verticalContainer}>
         <Header
@@ -47,21 +54,22 @@ const SchoolViewBody = ({ systemInfo, graphData, yesterdayGraphData, dayWindow, 
           menuOpen={menuOpen}
           setMenuOpen={setMenuOpen}
           testView={testView}
-          setTestView={setTestView}
-          presetNav={presetNav}
-          onDebugData={onDebugData}
         />
         <div className={style.horizontalContainer}>
           <Visualisation
             displayBars={displayBars}
             graphData={graphData}
             yesterdayData={yesterdayGraphData?.data}
+            yesterdayGraphData={yesterdayGraphData}
             installedPower={systemInfo?.maxInstalledSolarPower}
             dayWindow={dayWindow}
             testView={testView}
             timezone={timezone}
+            isAdvancedDepiction={isAdvancedDepiction}
           />
-          <Quiz />
+          <Quiz 
+            isAdvancedDepiction={isAdvancedDepiction}
+          />
         </div>
         <div className={style.footer}>
           <div className={style.container}>

@@ -12,6 +12,8 @@
   --primary-color-blue: #4254fb;
 
   --primary-color-cyan: #25beaa;
+
+  --primary-color-grey: #909191;
   
 }
 
@@ -32,8 +34,9 @@
 
 .footer {
   opacity: 0.3;
-  margin-top: -25px;
+
   display: flex;
+  font-family: Roboto, Helvetica, Arial, sans-serif;
 }
 
 .footer .container {
@@ -63,11 +66,12 @@
 }
 
 .logo3 {
-  width: 50px;
+  width: 150px;
 }
 
 .horizontalContainer {
   display: flex;
   justify-content: space-between;
   width: 100%;
+  height: 100%;
 }

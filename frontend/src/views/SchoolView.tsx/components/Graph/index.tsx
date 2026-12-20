@@ -1,5 +1,5 @@
 
-import { ChartsContainer } from '@mui/x-charts';
+import { ChartsContainer, PieChart } from '@mui/x-charts';
 import { ChartsXAxis } from '@mui/x-charts';
 import { ChartsYAxis } from '@mui/x-charts';
 import { ChartsGrid } from '@mui/x-charts';
@@ -13,6 +13,7 @@ import BoltIcon from '@mui/icons-material/Bolt';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import { useEffect, useState } from 'react';
 import { LONGEST_DAY } from "../../../../utils/sunTimes";
+import { GraphDataDTO } from '../../../../api/GraphAPI';
 
 // Last 30-minute slot that starts inside the chart range
 const LAST_SLOT = LONGEST_DAY.end - 30;
@@ -21,15 +22,27 @@ const SLOT_COUNT = Math.floor((LAST_SLOT - LONGEST_DAY.start) / 30) + 1;
 /**
  * Creates a custom muiX chart-composition with a scatterplot for the current data and a lineplot for yesterdaysdata.
  */
-export default function Graph({data, yesterdayData, testView} : {
+export default function Graph({data, graphData, yesterdayData, yesterdayGraphData, testView, isAdvancedDepiction} : {
   data: any[] | undefined;
+  graphData: GraphDataDTO | null;
   yesterdayData?: any[] | undefined;
+  yesterdayGraphData: GraphDataDTO | null;
   testView?: boolean;
+  isAdvancedDepiction: boolean;
 }) {
+  
   type GraphRow = { time: number, gestern: number | null, heute: number | null, loadHeute: number | null }
 
   const [finalData, setFinalData] = useState<Array<GraphRow>>([]);
-
+  const producedYesterday = yesterdayGraphData?.totalData.producedKWH ?? 0;
+  const consumedYesterday = 35; //yesterdayGraphData?.totalData.consumedKWH ?? 0;
+  const producedToday = graphData?.totalData.producedKWH ?? 0;
+  const consumedToday = 40; //graphData?.totalData.consumedKWH ?? 0;
+  
+  const producedConsumedRelationYesterday = [Math.round(100 / (producedYesterday + consumedYesterday) * producedYesterday), Math.round( 100 / (producedYesterday + consumedYesterday) * consumedYesterday)];
+  const producedConsumedRelationToday = [Math.round( 100 / (producedToday + consumedToday) * producedToday), Math.round( 100 / (producedToday + consumedToday) * consumedToday)];
+  
+    
    // Sums the PV generation (InputWatt) of all samples in a day into 30-minute slots across the chart range in kWh
   function slotEnergy(inputData: any[] | undefined): Map<number, number> {
       const groupedData = new Map<number, number>();
@@ -132,7 +145,6 @@ const gridPositions = times
   .map((time, i, arr) => {
     return (times[i] + time) / 2;
   });
-
 const maxValue = finalData.reduce((max, d) => Math.max(max, d.heute ?? 0, d.gestern ?? 0, d.loadHeute ?? 0), 0);
 const yAxisMax = Math.max(15, Math.ceil(maxValue) + 1);
 
@@ -150,7 +162,7 @@ const yAxisMax = Math.max(15, Math.ceil(maxValue) + 1);
             dataKey: 'time',
             min: LONGEST_DAY.start,
             max: LONGEST_DAY.end,
-            tickNumber: 30,
+            tickNumber: 15,
             valueFormatter: (value: number) =>
               String(value / 60).includes(".")
                 ? ""
@@ -229,6 +241,10 @@ const yAxisMax = Math.max(15, Math.ceil(maxValue) + 1);
             <span>= 1kWh</span>
           </div>
           <div className={style.row}>
+            <span>Energieverbrauch:</span>
+            <span className={style.rect}></span>
+          </div>
+          <div className={style.row}>
             <span>Energieertrag gestern:</span>
             <span className={style.line}></span>
             <span></span>
@@ -240,7 +256,62 @@ const yAxisMax = Math.max(15, Math.ceil(maxValue) + 1);
               <span></span>
             </div>
           }
+      </div>
+      {isAdvancedDepiction && (
+        <div className={style.additionalCharts}>
+          <span>Energie gestern und heute</span>
+          <div className={style.chartContainer}>
+            <div className={style.chartLegend}>
+              <span className={style.legendProduce}>{producedYesterday.toFixed(1)} kWh</span>
+              <span className={style.legendConsume}>{consumedYesterday.toFixed(1)} kWh</span>
+            </div>
+            <div className={style.chart}>
+              <PieChart
+                series={[
+                  {
+                    innerRadius: 20,
+                    outerRadius: 40,
+                    data: [
+                      { label: 'current', value: producedConsumedRelationYesterday[0], color: '#ffb422' },
+                      { label: 'empty', value: producedConsumedRelationYesterday[1], color: '#4254fb' },
+                    ],  
+                  }
+                ]}
+                width={80}
+                height= {80}
+                hideLegend={true}
+              />
+              <div className={style.chartLabel}>{producedConsumedRelationYesterday[0]}%</div>
+            </div>
+          </div>
+          
+          <div className={style.chartContainer}>
+            <div className={style.chartLegend}>
+              <span className={style.legendProduce}>{producedToday.toFixed(1)} kWh</span>
+              <span className={style.legendConsume}>{consumedToday.toFixed(1)} kWh</span>
+            </div>
+            <div className={style.chart}>
+              <PieChart
+                series={[
+                  {
+                    innerRadius: 20,
+                    outerRadius: 40,
+                    data: [
+                      { label: 'current', value: producedConsumedRelationToday[0], color: '#ffb422' },
+                      { label: 'empty', value: producedConsumedRelationToday[1], color: '#4254fb' },
+                    ],  
+                  }
+                ]}
+                width={80}
+                height= {80}
+                hideLegend={true}
+              />
+              <div className={style.chartLabel}>{producedConsumedRelationToday[0]}%</div>
+            </div>
+            
+          </div>
         </div>
+      )}
     </div>
   );
 }

@@ -3,14 +3,17 @@ import DarkModeIcon from "@mui/icons-material/DarkMode";
 import style from "./index.module.css";
 import sunriseIcon from "../../../../assets/sunrise.png";
 import sunsetIcon from "../../../../assets/sunset.png";
+import CloudQueueIcon from '@mui/icons-material/CloudQueue';
 
-const SunnyTimer = ({ sunFrac, sunriseFrac, sunsetFrac, sunriseLabel, sunsetLabel }: {
+const SunnyTimer = ({ sunFrac, sunriseFrac, sunsetFrac, sunriseLabel, sunsetLabel, isSunShining }: {
   sunFrac: number | null;
   sunriseFrac: number;
   sunsetFrac: number;
   sunriseLabel: string;
   sunsetLabel: string;
+  isSunShining?: any;
 }) => {
+
   // All x positions are fractions of the full day window (same scale as the graph below)
   const sunriseX = sunriseFrac * 100;
   const sunsetX = sunsetFrac * 100;
@@ -33,7 +36,20 @@ const SunnyTimer = ({ sunFrac, sunriseFrac, sunsetFrac, sunriseLabel, sunsetLabe
         />
       </svg>
 
-      {sunFrac !== null && (
+      {sunFrac !== null && !isSunShining && (
+        <CloudQueueIcon
+          className={style.sun}
+          sx={{
+            left: `${dayFrac * 100}%`,
+            top: `${topPct}%`,
+            transform: "translate(-50%, -50%)",
+            fontSize: 32,
+            color: "#2b2b2b",
+          }}
+        />
+      )}
+
+      {sunFrac !== null && isSunShining && (
         <SunnyIcon
           className={style.sun}
           sx={{

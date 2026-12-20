@@ -29,7 +29,7 @@ const Tiles = ({
         1
       );
 
-      setCount(Math.floor(progress * target));
+      setCount(Math.floor(progress * Math.floor((Math.floor(target) * 1000 * 0.85))));
 
       if (progress < 1) {
         animationFrame = requestAnimationFrame(animate);
@@ -49,15 +49,15 @@ const Tiles = ({
       </div>
       {installedPower ? <span>{formatDefaultValueWithUnit(installedPower, "W")}p</span> : null}
       </div>
-      <div className={style.border}>
-        <img className={style.tilesImg} src={qrImage} alt="qrcode"></img>
+      <div>
+        <div className={style.transferRate}>
+          <span className={style.normalText}>Die heute durch die PV-Anlage erzeugte Strommenge entspricht:</span>
+          <span className={style.largeText}>{target.toFixed(2)} kWh</span>
+        </div>
       </div>
       <div>
         <div className={style.transferRate}>
-          <span>Die heute durch die</span>
-          <span>PV-Anlage erzeugte</span>
-          <span>Strommenge</span>
-          <span>entspricht:</span>
+          <span className={style.normalText}>... das entspricht umgerechnet:</span>
           <div>
             <span>{count} x </span>
             <img className={style.transferRateImg} src={charginImage} alt="handy akku laden" />

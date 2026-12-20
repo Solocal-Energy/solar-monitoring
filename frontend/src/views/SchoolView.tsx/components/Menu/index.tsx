@@ -3,15 +3,24 @@ import solocalIcon from "../../../../assets/solocalIcon.png"
 import HomeIcon from '@mui/icons-material/Home';
 import DashboardIcon from '@mui/icons-material/Dashboard';
 import ArticleIcon from '@mui/icons-material/Article';
-import { SetStateAction, Dispatch } from "react";
-import { SettingsAccessibility, SettingsApplications } from "@mui/icons-material";
+import { Dispatch, SetStateAction } from "react";
+import { Button } from "@mui/material";
+import { SettingsAccessibility } from "@mui/icons-material";
+import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
+import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 
 
-const Menu = ({menuOpen, setMenuOpen, displayBars, setDisplayBars} : {
-  menuOpen: boolean,
-  setMenuOpen: Dispatch<SetStateAction<boolean>>
-  displayBars: boolean
-  setDisplayBars: Dispatch<SetStateAction<boolean>>
+const Menu = ({menuOpen, setMenuOpen, displayBars, setDisplayBars, testView, setTestView, presetNav, onDebugData, isAdvancedDepiction, setIsAdvancedDepiction} : {
+  menuOpen: boolean;
+  setMenuOpen: Dispatch<SetStateAction<boolean>>;
+  displayBars: boolean;
+  setDisplayBars: Dispatch<SetStateAction<boolean>>;
+  testView: boolean;
+  setTestView: Dispatch<SetStateAction<boolean>>;
+  presetNav?: { current: number; onPrev: () => void; onNext: () => void };
+  onDebugData?: () => void;
+  isAdvancedDepiction: boolean;
+  setIsAdvancedDepiction: Dispatch<SetStateAction<boolean>>;
 }
 ) => {
 
@@ -27,13 +36,40 @@ const Menu = ({menuOpen, setMenuOpen, displayBars, setDisplayBars} : {
         <button className={style.inactive}>
           <DashboardIcon />
         </button>
-        <button className={style.inactive}>
-          <ArticleIcon />
+        <button className={style.debugBtn} onClick={() => setIsAdvancedDepiction(!isAdvancedDepiction)}>
+          {isAdvancedDepiction ? "Kita" : "Schule"}
         </button>
-        <button className={style.setting} onClick={() => setDisplayBars(!displayBars)}>
-          <SettingsAccessibility />
+
+        {presetNav && (
+        <>
+          <button
+            className={style.presetNav}
+            onClick={presetNav.onPrev}
+          >
+            <ChevronLeftIcon fontSize="small" className={style.presetNavSvg}/>
+          </button>
+          <button
+            className={style.presetNav}
+            onClick={presetNav.onNext}
+          >
+            <ChevronRightIcon fontSize="small" />
+          </button>
+        </>
+      )}
+      {onDebugData && (
+        <button
+          className={style.debugBtn}
+          onClick={onDebugData}
+        >
+          Debug
         </button>
-        
+      )}    
+      <button
+        className={style.toggle}
+        onClick={() => setTestView(!testView)}
+      >
+        Test
+      </button>    
       </div>
     </div>
   )

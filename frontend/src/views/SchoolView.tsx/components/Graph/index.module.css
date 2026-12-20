@@ -7,6 +7,44 @@
 
 }
 
+@media screen and (max-width: 1999px) and (max-height: 1149px){
+  .yAxisLabel {
+    left: 8%;
+  }
+}
+
+@media screen and (min-width: 2000px) and (min-height: 1150px){
+  .container {
+    align-items: center;
+  }
+
+  .legend {
+    width: 100%;
+  }
+
+  .yAxisLabel {
+    left: 11%;
+  }
+}
+
+@media screen and (min-width: 2400px) {
+  .yAxisLabel {
+    left: 12%;
+  }
+}
+
+@media screen and (min-width: 2600px) {
+  .yAxisLabel {
+    left: 13%;
+  }
+}
+
+@media screen and (min-width: 2900px) {
+  .yAxisLabel {
+    left: 14%;
+  }
+}
+
 .yAxisLabel {
   position: absolute;
   margin-top: 0px;
@@ -47,6 +85,13 @@
   margin: 10px;
 }
 
+.rect {
+  width: 10px;
+  height: 10px;
+  background-color: var(--primary-color-blue);
+  margin: 10px;
+}
+
 .line {
   width: 15px;
   height: 5px;
@@ -60,4 +105,69 @@
   height: 0;
   border-top: 2px dashed #000000;
   margin: 10px;
+}
+
+.additionalCharts {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: absolute;
+  margin: -60px 0 0 600px;
+  
+}
+
+.additionalCharts > span {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 5px;
+}
+
+.additionalCharts span:nth-child(2) {
+  margin-top: 10px;
+}
+
+.chartContainer {
+  display: flex;
+  margin-bottom: 10px;
+}
+
+.chart {
+  border: var(--primary-border);
+  border-radius: 100%;
+  width: 80px;
+  height: 80px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #fff;
+}
+
+.chart .chartLabel {
+  width: 80px;
+  height: 80px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: absolute;
+  z-index: 1;
+  font-size: 14px;
+}
+
+.chartLegend {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: end;
+  margin-right: 5px;
+  background-color: #ffffff80;
+}
+
+.legendConsume {
+  text-decoration: underline;
+  text-decoration-color: var(--primary-color-blue);
+}
+
+.legendProduce {
+  text-decoration: underline;
+  text-decoration-color: var(--primary-color-yellow);
 }

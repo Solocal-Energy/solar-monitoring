@@ -23,16 +23,19 @@ export function computeDayWindow(tz: string, daysBack = 0): {start: number, end:
   };
 }
 
-const Visualisation = ({displayBars, graphData, yesterdayData, installedPower, dayWindow, testView, timezone = "Europe/Berlin"} : {
+const Visualisation = ({displayBars, graphData, yesterdayData, yesterdayGraphData, installedPower, dayWindow, testView, timezone = "Europe/Berlin", isAdvancedDepiction} : {
   displayBars: boolean;
   graphData: GraphDataDTO | null;
+  yesterdayGraphData: GraphDataDTO | null;
   yesterdayData: any[] | undefined;
   installedPower?: number;
   dayWindow: {start: number, end: number};
   testView: boolean;
   timezone?: string;
+  isAdvancedDepiction: boolean;
 }) => {
 
+  
   const [sunFrac, setSunFrac] = useState<number | null>(null);
   const previousElapsed = useRef(0);
 
@@ -70,7 +73,6 @@ const Visualisation = ({displayBars, graphData, yesterdayData, installedPower, d
     handleDataAndClasses(previousElapsed, elapsed, setGraph)
     previousElapsed.current = elapsed; 
   }, [elapsed]);  */
-  
   return (
     <div className={style.container}>
       <div className={style.containerLeft}>
@@ -84,6 +86,7 @@ const Visualisation = ({displayBars, graphData, yesterdayData, installedPower, d
               sunsetFrac={sunsetFrac}
               sunriseLabel={formatSunTime(sunTimes.sunrise, timezone)}
               sunsetLabel={formatSunTime(sunTimes.sunset, timezone)}
+              isSunShining={graphData?.currentValues?.inputWatt ? graphData?.currentValues?.inputWatt > 0 : false}
             />
             <div className={style.horizon}></div>
           </div>
@@ -104,12 +107,21 @@ const Visualisation = ({displayBars, graphData, yesterdayData, installedPower, d
         </div>
       </div> 
           <div id="energyBall" className={style.hidden}></div>
-          <Graph data={graphData?.data} yesterdayData={yesterdayData} testView={testView}/>
+          <Graph 
+            data={graphData?.data} 
+            graphData={graphData} 
+            yesterdayData={yesterdayData} 
+            yesterdayGraphData={yesterdayGraphData} 
+            testView={testView}
+            isAdvancedDepiction={isAdvancedDepiction}  
+          />
         </div>
       </div>
-      <div className={style.containerRight}>
-        <Tiles target={graphData?.totalData.producedKWH ? Math.floor((Math.floor(graphData.totalData.producedKWH) * 1000 * 0.85) / 15) : 0} duration={3500} installedPower={installedPower}/>
-      </div>
+      {isAdvancedDepiction && (
+        <div className={style.containerRight}>
+          <Tiles target={graphData?.totalData.producedKWH ? graphData?.totalData.producedKWH : 0} duration={3500} installedPower={installedPower}/>
+        </div>
+      )}
     </div>
   )
 }
